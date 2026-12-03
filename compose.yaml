@@ -1,0 +1,57 @@
+# AiCeo default deployment: two containers (database + local model).
+services:
+  db:
+    build: .
+    image: aiceo/db:dev
+    environment:
+      POSTGRES_DB: aiceo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      AICEO_MODEL: ${AICEO_MODEL:-qwen3:4b}
+    secrets: [db_password, setup_token]
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=omni--0.2.14,pg_cron
+      - -c
+      - cron.database_name=aiceo
+      - -c
+      - cron.use_background_workers=on
+      - -c
+      - cron.max_running_jobs=8
+      - -c
+      - max_worker_processes=24
+      - -c
+      - omni_httpd.http_workers=2
+      - -c
+      - timezone=UTC
+      - -c
+      - cron.timezone=UTC
+    ports: ["127.0.0.1:${AICEO_HTTP_PORT:-8080}:8080"]
+    volumes:
+      - pgdata:/var/lib/postgresql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d aiceo"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  ollama:
+    image: ollama/ollama:0.40.19
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      AICEO_MODEL: ${AICEO_MODEL:-qwen3:4b}
+      OLLAMA_NUM_PARALLEL: "1"
+    entrypoint: ["/bin/sh", "/opt/aiceo/ollama-start.sh"]
+    volumes:
+      - ollama:/root/.ollama
+      - ./scripts/ollama-start.sh:/opt/aiceo/ollama-start.sh:ro
+    restart: unless-stopped
+volumes:
+  pgdata:
+  ollama:
+secrets:
+  db_password:
+    file: ./secrets/db_password
+  setup_token:
+    file: ./secrets/setup_token

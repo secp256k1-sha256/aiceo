@@ -1,0 +1,34 @@
+AiCeo third-party notices
+=========================
+
+AiCeo's own source code is released under the PostgreSQL License (LICENSE).
+The complete distribution is NOT solely PostgreSQL-licensed: it bundles or
+installs the components below under their own terms. Verify the exact notices
+for the versions pinned in versions.lock before every release.
+
+Vendored in this repository
+---------------------------
+PgQue 0.2.2 (vendor/pgque/pgque.sql)
+  https://github.com/NikolayS/pgque  — Copyright 2026 Nikolay Samokhvalov
+  Apache License 2.0 (vendor/pgque/LICENSE, vendor/pgque/NOTICE).
+  Includes code derived from PgQ (https://github.com/pgq/pgq) by Marko Kreen,
+  Skype Technologies OU, under the ISC License (see vendor/pgque/NOTICE).
+
+Installed at build/install time (not vendored as source)
+--------------------------------------------------------
+PostgreSQL 18            https://www.postgresql.org/   PostgreSQL License
+pgcrypto (contrib)       part of PostgreSQL            PostgreSQL License
+pg_cron                  https://github.com/citusdata/pg_cron   PostgreSQL License
+Omnigres (omni, omni_httpd, omni_httpc, omni_http, omni_types)
+                         https://github.com/omnigres/omnigres   Apache License 2.0
+  Packaged for Debian/Ubuntu by the Pigsty project (https://pigsty.io); the
+  package is verified by SHA-256 pinned in versions.lock. Check Pigsty's
+  repository terms for redistribution of the binary package.
+Ollama                   https://github.com/ollama/ollama   MIT License
+Docker image postgres:18 https://hub.docker.com/_/postgres  (PostgreSQL + Debian packages)
+
+Model weights (downloaded on first start, never redistributed by AiCeo)
+-------------------------------------------------------------------------
+Qwen3 4B (qwen3:4b via the Ollama registry) — published by the Qwen team
+under its own license (Apache 2.0 at the time of writing). Read the model
+card before any redistribution; other configured models carry their own terms.

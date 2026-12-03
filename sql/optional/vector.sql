@@ -1,0 +1,14 @@
+-- OPTIONAL, NOT INSTALLED BY DEFAULT. Placeholder for semantic memory with
+-- Tiger Data's pg_vectorsearch (PostgreSQL 18+). Not validated in v1.0.
+--
+-- Before writing this migration, confirm against the pinned pg_vectorsearch
+-- README: extension name, native vector type (vec32/vec16), casts, distance
+-- operator and PRISM operator class. Choose the dimension from the selected
+-- embedding model; store model id/version and the content hash next to each
+-- embedding; a model or dimension change requires re-embedding.
+--
+-- Intended flow (same executor, no new process):
+--   changed document hash -> pgque event 'embedding.requested'
+--   -> aiceo.execute_next_action('llm') -> Ollama POST /api/embed
+--   -> validate returned dimension -> write vector.
+DO $$ BEGIN RAISE EXCEPTION 'sql/optional/vector.sql is a design placeholder; see comments'; END $$;

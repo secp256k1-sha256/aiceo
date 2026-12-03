@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AiCeo</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">Ai</span>
+      <div>
+        <h1>AiCeo</h1>
+        <p class="tag">They wanted AI to replace their employees. We automated management instead.</p>
+      </div>
+    </div>
+    <div class="controls" id="controls" hidden>
+      <span class="pill" id="mode-pill">…</span>
+      <button id="btn-pause" class="danger">Pause outbound</button>
+      <button id="btn-resume">Resume</button>
+      <button id="btn-logout" class="ghost">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="login" class="card login" hidden>
+      <h2>Operator sign-in</h2>
+      <p>Paste the setup token from <code>secrets/setup_token</code>. It is exchanged for an
+         HttpOnly session cookie and never placed in a URL.</p>
+      <form id="login-form">
+        <input id="token" type="password" autocomplete="off" spellcheck="false"
+               placeholder="64-character setup token" minlength="64" maxlength="64" required>
+        <button type="submit">Sign in</button>
+      </form>
+      <p class="error" id="login-error"></p>
+    </section>
+
+    <section id="app" hidden>
+      <p class="notice" id="notice"></p>
+
+      <div class="grid stats">
+        <div class="stat"><span class="k">Tickets tracked</span><span class="v" id="s-tracked">–</span></div>
+        <div class="stat"><span class="k">In progress</span><span class="v" id="s-progress">–</span></div>
+        <div class="stat"><span class="k">Awaiting answer</span><span class="v" id="s-awaiting">–</span></div>
+        <div class="stat warn"><span class="k">Open blockers</span><span class="v" id="s-blockers">–</span></div>
+        <div class="stat"><span class="k">Messages sent (24h)</span><span class="v" id="s-sent">–</span></div>
+        <div class="stat"><span class="k">Replies (24h)</span><span class="v" id="s-replies">–</span></div>
+        <div class="stat"><span class="k">Queue lag</span><span class="v" id="s-lag">–</span></div>
+        <div class="stat"><span class="k">Model latency (avg 24h)</span><span class="v" id="s-latency">–</span></div>
+      </div>
+
+      <div class="grid two">
+        <section class="card">
+          <h2>Readiness</h2>
+          <ul class="chips" id="readiness"></ul>
+        </section>
+        <section class="card">
+          <h2>Integrations</h2>
+          <table><thead><tr><th>Kind</th><th>Name</th><th>Status</th><th>Last success</th><th>Data leaves machine</th></tr></thead>
+            <tbody id="integrations"></tbody></table>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>Strategic headwinds <small>(unresolved blockers)</small></h2>
+        <table><thead><tr><th>Ticket</th><th>Title</th><th>Waiting on</th><th>Dependency status</th><th>Source</th><th>Since</th></tr></thead>
+          <tbody id="blockers"></tbody></table>
+      </section>
+
+      <section class="card">
+        <h2>Daily reports</h2>
+        <div id="reports"></div>
+      </section>
+
+      <section class="card">
+        <h2>Management activity</h2>
+        <table><thead><tr><th>When</th><th>Kind</th><th>State</th><th>Tickets</th><th>Detail</th><th></th></tr></thead>
+          <tbody id="actions"></tbody></table>
+        <div class="pager"><button id="prev" class="ghost">Newer</button><button id="next" class="ghost">Older</button></div>
+      </section>
+
+      <section class="card">
+        <h2>Alerts (24h)</h2>
+        <ul class="alerts" id="alerts"></ul>
+      </section>
+    </section>
+  </main>
+
+  <footer>Self-hosted. Your CEO is a database. Your middle manager is a cron job.</footer>
+</body>
+</html>
