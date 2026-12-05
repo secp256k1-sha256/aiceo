@@ -375,12 +375,12 @@ AICEO_SETUP_TOKEN_FILE=/var/lib/aiceo/setup_token tests/e2e.sh      # on another
 | Version | Codename | Scope |
 |---|---|---|
 | v1.0 | 🔁 *Any Updates?* | Jira + Slack, blocker tracking, daily reports |
-| **v2.0** | 🌹 *Rose-Tinted Glasses* | Monday note to shareholders, updates written into Jira, old tickets picked up on first sync, unanswered questions expire — **this release** |
-| v2.1 | 🔄 *Let's Circle Back* | multi-team dependencies, async stand-ups, GitHub/GitLab |
-| v2.2 | 🎯 *Strategic Alignment* | objectives, department reports, CEO roll-up, Teams feasibility |
-| v2.3 | 📉 *Buy the Dip* | KPI feeds, board reports, facts vs. spin made explicit |
-| v2.4 | 🚀 *Digital Transformation* | SQL skill interface, optional semantic memory (pg_vectorsearch) |
-| v3.0 | 🏁 *Management Redundancy* | audited security, validated upgrades, full operations docs |
+| **v2.0** | 🌹 *Rose-Tinted Glasses* | Monday note to shareholders, updates written into Jira|
+| v3.0 | 📉 *Buy the Dip* | KPI feeds, board reports, facts vs. spin made explicit |
+| v4.0 | 🔄 *Let's Circle Back* | multi-team dependencies, async stand-ups, GitHub/GitLab |
+| v5.0 | 🎯 *Strategic Alignment* | objectives, department reports, CEO roll-up, Teams feasibility |
+| v6.0 | 🚀 *Digital Transformation* | SQL skill interface, optional semantic memory |
+| v7.0 | 🏁 *Management Redundancy* | audited security, validated upgrades, full operations docs |
 
 ---
 
