@@ -142,12 +142,30 @@ function renderActions(items) {
   }), 'Nothing has happened yet. Very on-brand for management.', 6);
 }
 
+function renderNotes(items) {
+  const box = $('notes');
+  box.replaceChildren();
+  if (!items.length) { box.appendChild(el('p', 'No note yet. Configure a market integration to get one every Monday.')); return; }
+  for (const n of items.slice(0, 5)) {
+    const div = el('div', null, 'report');
+    div.appendChild(el('h3', `Week of ${n.week_start} · ${n.company} (${n.symbol})`));
+    if (n.comment) {
+      div.appendChild(el('strong', n.headline));
+      div.appendChild(el('p', n.comment));
+    } else {
+      div.appendChild(el('p', n.error || 'Note pending.', 'warnc'));
+    }
+    div.appendChild(el('div', `Actual figures: ${n.figures}`, 'facts'));
+    box.appendChild(div);
+  }
+}
+
 async function refresh() {
   const [d, r, a] = await Promise.all([api('/api/dashboard'), api('/api/reports'),
     api(`/api/actions?offset=${state.offset}`)]);
   if (d.status === 401) { showLogin('Session expired.'); return; }
   if (d.data) renderDashboard(d.data);
-  if (r.data) renderReports(r.data.items || []);
+  if (r.data) { renderReports(r.data.items || []); renderNotes(r.data.shareholder_notes || []); }
   if (a.data) renderActions(a.data.items || []);
 }
 

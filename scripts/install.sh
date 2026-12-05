@@ -34,6 +34,10 @@ lock_value() { grep -E "^$1=" "$AICEO_HOME/versions.lock" | head -1 | cut -d= -f
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 
 [ -f "$AICEO_HOME/versions.lock" ] || die "versions.lock not found under $AICEO_HOME"
+# Fail before anything is created: a half-finished first start is not retried by Docker.
+if [ -e "$TOKEN_FILE" ] && [ ! -r "$TOKEN_FILE" ]; then
+  die "setup token file $TOKEN_FILE is not readable by $(id -un) (Docker: chmod 644 secrets/setup_token)"
+fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 

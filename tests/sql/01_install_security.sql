@@ -3,7 +3,7 @@
 \pset tuples_only on
 \pset format unaligned
 
-SELECT aiceo_test.check('install', 'all 9 migrations recorded', count(*) = 9) FROM aiceo.migrations;
+SELECT aiceo_test.check('install', 'all 12 migrations recorded', count(*) = 12) FROM aiceo.migrations;
 SELECT aiceo_test.check('install', 'checksum drift fails closed',
   aiceo_test.raises($$SELECT aiceo.migration_decision('0001_schema', 'deadbeef')$$));
 SELECT aiceo_test.check('install', 'PgQue pinned version', pgque.version() = '0.2.2');

@@ -62,6 +62,12 @@ CREATE TABLE aiceo_mock.request_log (
   id     bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   method text, path text, query text, auth text, body text, at timestamptz DEFAULT now()
 );
+-- Quote service: one canned chart response per symbol.
+CREATE TABLE aiceo_mock.market (
+  symbol text PRIMARY KEY,
+  status integer NOT NULL DEFAULT 200,
+  body   jsonb NOT NULL
+);
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA aiceo_mock TO aiceo_mock_http;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA aiceo_mock TO aiceo_mock_http;
 
@@ -99,7 +105,7 @@ CREATE FUNCTION aiceo_mock.jira(req omni_httpd.http_request) RETURNS omni_httpd.
 LANGUAGE plpgsql AS $$
 DECLARE
   c aiceo_mock.control%ROWTYPE;
-  b jsonb; v_jql text; v_projects text[]; v_minutes int; v_max int; v_off int; v_items jsonb; v_total int;
+  b jsonb; v_jql text; v_projects text[]; v_minutes int; v_open boolean; v_max int; v_off int; v_items jsonb; v_total int;
   v_path text := substr((req).path, length('/mock/jira') + 1);
   i aiceo_mock.jira_issues%ROWTYPE;
 BEGIN
@@ -120,17 +126,29 @@ BEGIN
     v_jql := b ->> 'jql';
     SELECT array_agg(m[1]) INTO v_projects FROM regexp_matches(v_jql, '"([A-Z][A-Z0-9_]*)"', 'g') m;
     v_minutes := (regexp_match(v_jql, 'updated >= "-([0-9]+)m"'))[1]::int;
+    v_open := v_jql LIKE '%statusCategory != Done OR %';
     v_max := coalesce((b ->> 'maxResults')::int, 50);
     v_off := coalesce((b ->> 'nextPageToken')::int, 0);
     SELECT count(*) INTO v_total FROM aiceo_mock.jira_issues
-     WHERE visible AND project = ANY (v_projects) AND updated >= now() - make_interval(mins => v_minutes);
+     WHERE visible AND project = ANY (v_projects) AND ((v_open AND status_cat <> 'done') OR updated >= now() - make_interval(mins => v_minutes));
     SELECT coalesce(jsonb_agg(aiceo_mock.issue_json(x) ORDER BY x.updated, x.key), '[]') INTO v_items
       FROM (SELECT * FROM aiceo_mock.jira_issues
-             WHERE visible AND project = ANY (v_projects) AND updated >= now() - make_interval(mins => v_minutes)
+             WHERE visible AND project = ANY (v_projects) AND ((v_open AND status_cat <> 'done') OR updated >= now() - make_interval(mins => v_minutes))
              ORDER BY updated, key OFFSET v_off LIMIT v_max) x;
     RETURN aiceo_mock.reply(200, jsonb_strip_nulls(jsonb_build_object('issues', v_items,
       'isLast', v_off + v_max >= v_total,
       'nextPageToken', CASE WHEN v_off + v_max < v_total THEN (v_off + v_max)::text END)));
+  ELSIF v_path ~ '^/rest/api/3/issue/[A-Z0-9_-]+/comment$' AND (req).method = 'POST' THEN
+    b := convert_from((req).body, 'UTF8')::jsonb;
+    UPDATE aiceo_mock.jira_issues
+       SET comments = comments || jsonb_build_object('id', (10000 + jsonb_array_length(comments))::text, 'body', b -> 'body',
+             'created', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"+0000"'),
+             'author', '{"accountId":"svc"}'::jsonb),
+           updated = now()
+     WHERE key = split_part(v_path, '/', 6) AND visible
+    RETURNING * INTO i;
+    IF NOT FOUND THEN RETURN aiceo_mock.reply(404, '{"errorMessages":["Issue does not exist"]}'); END IF;
+    RETURN aiceo_mock.reply(201, jsonb_build_object('id', i.comments -> -1 ->> 'id'));
   ELSIF v_path ~ '^/rest/api/3/issue/[A-Z0-9_-]+$' THEN
     SELECT * INTO i FROM aiceo_mock.jira_issues WHERE key = split_part(v_path, '/', 6) AND visible;
     IF NOT FOUND THEN RETURN aiceo_mock.reply(404, '{"errorMessages":["Issue does not exist"]}'); END IF;
@@ -219,17 +237,33 @@ BEGIN
     'prompt_eval_count', 100, 'eval_count', 20));
 END $$;
 
+CREATE FUNCTION aiceo_mock.market(req omni_httpd.http_request) RETURNS omni_httpd.http_outcome
+LANGUAGE plpgsql AS $$
+DECLARE q aiceo_mock.market%ROWTYPE;
+BEGIN
+  PERFORM aiceo_mock.log(req);
+  IF coalesce(omni_http.http_header_get((req).headers, 'user-agent'), '') NOT LIKE 'AiCeo/%' THEN
+    RETURN aiceo_mock.reply(429, '{"error":"Too Many Requests"}');
+  END IF;
+  SELECT * INTO q FROM aiceo_mock.market
+   WHERE symbol = substr((req).path, length('/mock/market/v8/finance/chart/') + 1);
+  IF NOT FOUND THEN RETURN aiceo_mock.reply(404, '{"chart":{"result":null,"error":{"code":"Not Found"}}}'); END IF;
+  RETURN aiceo_mock.reply(q.status, q.body);
+END $$;
+
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA aiceo_mock TO aiceo_mock_http;
 
 INSERT INTO aiceo_web.router(match, handler, priority) VALUES
   (omni_httpd.urlpattern('/mock/jira/*'),   'aiceo_mock.jira(omni_httpd.http_request)', 20),
   (omni_httpd.urlpattern('/mock/slack/*'),  'aiceo_mock.slack(omni_httpd.http_request)', 20),
-  (omni_httpd.urlpattern('/mock/ollama/*'), 'aiceo_mock.ollama(omni_httpd.http_request)', 20)
+  (omni_httpd.urlpattern('/mock/ollama/*'), 'aiceo_mock.ollama(omni_httpd.http_request)', 20),
+  (omni_httpd.urlpattern('/mock/market/*'), 'aiceo_mock.market(omni_httpd.http_request)', 20)
 ON CONFLICT (match) DO UPDATE SET handler = EXCLUDED.handler;
 INSERT INTO omni_httpd.handler_role(handler, role) VALUES
   ('aiceo_mock.jira(omni_httpd.http_request)', 'aiceo_mock_http'),
   ('aiceo_mock.slack(omni_httpd.http_request)', 'aiceo_mock_http'),
-  ('aiceo_mock.ollama(omni_httpd.http_request)', 'aiceo_mock_http')
+  ('aiceo_mock.ollama(omni_httpd.http_request)', 'aiceo_mock_http'),
+  ('aiceo_mock.market(omni_httpd.http_request)', 'aiceo_mock_http')
 ON CONFLICT (handler) DO UPDATE SET role = EXCLUDED.role;
 
 -- A timezone in which "now" is a weekday between 10:00 and 15:00, so the

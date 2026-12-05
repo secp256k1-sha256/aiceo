@@ -65,9 +65,18 @@ cmd_up() {
   banner
   command -v docker >/dev/null || die "Docker is required (Docker Engine + Compose v2), or use: sudo ./aiceo.sh native"
   docker compose version >/dev/null 2>&1 || die "Docker Compose v2 is required (docker compose ...)"
+  # The image needs the checksum-pinned Omnigres package, which is not kept in git.
+  if ! ls vendor/debs/postgresql-18-omnigres_*_amd64.deb >/dev/null 2>&1; then
+    say "fetching Omnigres $(lock OMNIGRES_VERSION) (checksum verified)"
+    bash scripts/fetch-deps.sh debs
+  fi
   mkdir -p secrets && chmod 700 secrets
   new_secret secrets/db_password
   new_secret secrets/setup_token
+  # Compose bind-mounts file secrets with their host mode, and the database init runs as
+  # the container's postgres user: the token must be readable there. The 700 directory
+  # keeps it private on the host.
+  chmod 644 secrets/setup_token
   local files="-f compose.yaml" m=docker
   if [ "${1:-}" = "--external" ]; then files="-f compose.external.yaml"; m=docker-external; fi
   echo "$m" > "$MODE_FILE"
@@ -75,6 +84,13 @@ cmd_up() {
   docker compose $files up -d --build
   say "waiting for PostgreSQL to finish first-time setup (the model downloads in the background)"
   wait_http
+  # The listener answers as soon as the schema exists; the schedules are the last install step.
+  local i=0
+  until [ "$(docker compose $files exec -T db psql -X -q -U postgres -d aiceo -tAc              "SELECT count(*) > 0 FROM cron.job WHERE jobname LIKE 'aiceo-%'" 2>/dev/null)" = t ]; do
+    i=$((i + 1))
+    [ $i -lt 30 ] || die "first-time setup did not finish. See: docker compose $files logs db  (fix the cause, then: docker compose $files down -v && ./aiceo.sh up)"
+    sleep 2
+  done
   ok "database online"
   finish_banner "secrets/setup_token"
 }
@@ -104,7 +120,7 @@ cmd_native() {
   if ! dpkg-query -W postgresql-18-omnigres >/dev/null 2>&1; then
     local deb="/tmp/postgresql-18-omnigres_${codename}.deb"
     curl -fsSL -m 600 -o "$deb" \
-      "$(lock OMNIGRES_REPO)/pool/main/o/omnigres/postgresql-18-omnigres_$(lock OMNIGRES_VERSION)~${codename}_amd64.deb"
+      "$(lock OMNIGRES_REPO)/${codename}/pool/main/o/omnigres/postgresql-18-omnigres_$(lock OMNIGRES_VERSION)~${codename}_amd64.deb"
     echo "$want  $deb" | sha256sum -c --quiet - || die "Omnigres package checksum mismatch"
     apt-get install -y -qq "$deb" >/dev/null
     rm -f "$deb"

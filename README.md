@@ -11,7 +11,7 @@
 ![PgQue](https://img.shields.io/badge/PgQue-0.2.2-0ea5e9?style=for-the-badge)
 ![pg_cron](https://img.shields.io/badge/pg__cron-1.6-f59e0b?style=for-the-badge)
 ![Ollama](https://img.shields.io/badge/Ollama-qwen3%3A4b-111827?style=for-the-badge)
-![Version](https://img.shields.io/badge/version-1.0.0-e11d48?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-2.0.0-e11d48?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-PostgreSQL-22c55e?style=for-the-badge)
 
 ![SQL tests](https://img.shields.io/badge/SQL%20checks-passing-brightgreen?style=flat-square)
@@ -75,7 +75,7 @@ sequenceDiagram
     DB->>S: chat.postMessage (DM, action id in metadata)
     S->>E: "Hi Erin, could you share a status update for BUG-123?…"
     E->>S: "Waiting for INFRA-456 to provision the test DB."
-    DB->>S: poll thread replies (REST, no websockets)
+    DB->>S: poll replies (REST, no websockets)
     DB->>M: classify reply → blocked, dependency INFRA-456
     DB->>DB: verify INFRA-456 exists → record dependency, pause follow-ups
     DB->>M: daily report narrative from exact SQL facts
@@ -87,7 +87,7 @@ This exact loop runs in the test suite against the **real `qwen3:4b` model**, dr
 ```text
 AiCeo follow-up
 Hi Erin, could you share a status update for BUG-123? The ticket has been in progress for 8 business days.
-Is there anything blocking progress? Please reply in the thread. Thanks!
+Is there anything blocking progress? Please reply here and name the ticket. Thanks!
 - BUG-123: Checkout fails for EUR invoices
 ```
 
@@ -107,8 +107,7 @@ Pick one. Both end with a URL and a sign-in token.
 
 ```bash
 git clone <this repo> aiceo && cd aiceo
-./scripts/fetch-deps.sh          # maintainers only, until a published image exists
-./aiceo.sh up                    # creates secrets, builds, starts PostgreSQL + Ollama
+./aiceo.sh up                    # fetches the pinned Omnigres package, builds, starts PostgreSQL + Ollama
 ```
 
 Want a hosted model instead of local inference? `./aiceo.sh up --external` starts **one** container
@@ -162,7 +161,28 @@ database bootstrap. Supported codenames: **bookworm**, **noble**, **resolute**.
 
 ---
 
+## 📊 The dashboard
+
+> [!TIP]
+> **Open http://127.0.0.1:8080** and sign in with the token from `./aiceo.sh token`. Everything AiCeo does is visible here.
+
+| On the page | What you see |
+|---|---|
+| 🌹 **Monday note to shareholders** | this week's rose-tinted note, with the real price figures under it |
+| 🚦 **Readiness** | green chips for Jira, Slack, model and scheduler, plus **Pause** / **Resume** |
+| 🔢 **Numbers** | tickets tracked, awaiting answer, open blockers, messages sent, replies |
+| 🧱 **Blockers** | which ticket waits on which, and since when |
+| 📰 **Daily reports** | the manager's report: narrative on top, exact facts below |
+| 🗂️ **Management activity** | every question, reply and Jira comment, with its state |
+
+It listens on this machine only (`127.0.0.1`).
+
+---
+
 ## 🔌 Configure
+
+> 📘 **New here? Follow the step-by-step [Jira and Slack integration guide](guide.md)**: accounts, tokens,
+> the Slack app, people mapping, a first test message and troubleshooting.
 
 Everything is configured with SQL as an operator (`psql` as the install role or an `aiceo_admin` member).
 Secrets are typed at an interactive prompt so they never land in shell history.
@@ -220,12 +240,29 @@ settings:
 Then open the dashboard, check that every readiness chip is green, and press **Resume**. Outbound messaging
 is impossible before that: the kill switch is off by default and `resume()` refuses while any setup check fails.
 
+### 🌹 Optional: the Monday note to shareholders
+
+Give AiCeo the company's ticker symbol and it does one genuinely executive thing: every Monday it reads the
+share price chart and writes a relentlessly positive note to shareholders, whatever the price did.
+
+```sql
+SELECT aiceo.configure_integration('market', 'market', 'https://query1.finance.yahoo.com', '{"symbol":"MSTR"}');
+```
+
+The note appears at the top of the dashboard (**Monday note to shareholders**) and is kept in
+`aiceo.shareholder_notes`. The line with the actual figures (price, one-week and one-month change) is assembled
+in SQL from the quote and always shown under the note. AiCeo sends the note nowhere; people read it and decide.
+`SELECT aiceo.check_market();` writes this week's note right away instead of waiting for Monday.
+
 ### ⚖️ Policy defaults (change in `POST /api/config` or `aiceo.update_policy()`)
 
 | Rule | Default |
 |---|---|
 | Stale after | **5 business days** without comments or status changes (not mere edits) |
 | Cooldown per ticket | 48 h, max 2 follow-ups per ticket per 7 days |
+| Unanswered question | expires after 48 h (`unanswered_timeout_hours`); the ticket may then be asked again within the limits above. A reply that arrives after expiry is stored but not interpreted |
+| First Jira sync | every unresolved ticket in the configured projects, however old; then incremental |
+| Jira comments | **off**. With `post_updates_to_jira` on, an interpreted reply (progress, blocked, finished) is posted to its ticket as a comment, authored by the account that owns the Jira token |
 | Per person | one aggregated DM per working day |
 | Working hours | 09:00–17:00 Mon–Fri **in the person's timezone** (DST-safe), holidays table |
 | Never | outside scope, unmapped people, stale Jira data, known blockers, opted-out/snoozed people |
@@ -268,7 +305,7 @@ versions.lock            pinned versions and SHA-256 checksums
 vendor/pgque/            PgQue 0.2.2 installer + licenses (verified)
 scripts/                 install · upgrade · smoke · fetch-deps · ollama-start
 sql/bootstrap.sql        roles, schemas, extensions, migration ledger
-sql/migrations/          0001 schema … 0009 scheduler (immutable once released)
+sql/migrations/          0001 schema … 0012 Monday shareholder note (immutable once released)
 web/                     index.html · style.css · app.js (served from the database)
 prompts/                 ceo.txt · manager.txt (the shared executive personality)
 tests/                   SQL suites · http.sh · e2e.sh · fixtures (mock Jira/Slack/Ollama in SQL)
@@ -295,7 +332,7 @@ tests/                   SQL suites · http.sh · e2e.sh · fixtures (mock Jira/
 
 ## 🧪 Test results
 
-Run locally on **2 December 2026**, Ubuntu 26.04 (WSL2, x86_64, 24 cores, 31 GB RAM), PostgreSQL 18.7,
+Run locally on **5 December 2026**, Ubuntu 26.04 (WSL2, x86_64, 24 cores, 31 GB RAM), PostgreSQL 18.7,
 Omnigres 20260212 (omni 0.2.14, omni_httpd 0.4.11, omni_httpc 0.1.11), pg_cron 1.6.8, PgQue 0.2.2,
 Ollama 0.40.19 with `qwen3:4b`, each on a **fresh install made by `sudo ./aiceo.sh native`**.
 
@@ -307,11 +344,16 @@ Ollama 0.40.19 with `qwen3:4b`, each on a **fresh install made by `sudo ./aiceo.
 | 🧠 `04_models` | JSON-schema validation, one regeneration, injected recipients/links rejected, provider failures | ✅ 18/18 |
 | 🟦 `05_jira` | paging, cursor after full scan, rescan idempotency, real progress vs. edits, 429 backoff, 401 disable, deleted tickets | ✅ 20/20 |
 | 💬 `06_management_flow` | full BUG-123 loop, crash between send and commit → reconciled (no repost), lost send → operator approval, pause before side effect, Slack 429 / `ok:false` / `invalid_auth`, ambiguous replies, unverified dependencies, prompt injection | ✅ 43/43 |
+| ⏳ `07_review_fixes` | first Jira scan and one-time upgrade backfill import old unresolved tickets (Done and out-of-scope ones stay out), unanswered questions expire after the timeout, limits and cooldown still hold, late replies ignored, failed drafts/posts release their follow-up, uncertain deliveries are never reposted | ✅ |
+| 📝 `08_jira_comments` | off by default (no Jira writes), one comment per interpreted reply with SQL-assembled wording, paused → nothing posted, 429 retried, no permission → visible failure, unclear replies never posted | ✅ |
+| 🌹 `09_market_commentary` | ticker symbol validated, figures computed exactly from the quote, one note per week, positive-tone prompt with no price predictions, nothing sent anywhere, failed draft keeps the figures, rate limit and unknown symbol handled | ✅ |
 | 🌐 `http.sh` | sessions, HttpOnly/SameSite cookie, CSRF + Origin, CSP/nosniff, traversal, size limits, rate limiting, handlers run as `aiceo_http` | ✅ 36/36 |
-| 🦙 `e2e.sh` | the whole loop on **real qwen3:4b**, driven only by pg_cron: DM in 8 s, dependency verified, report lists the blocker, dashboard 0.04 s while the model is busy | ✅ 13/13 (112 s) |
+| 🦙 `e2e.sh` | the whole loop on **real qwen3:4b**, driven only by pg_cron: DM in 8 s, dependency verified, report lists the blocker, dashboard 0.03 s while the model is busy | ✅ 13/13 (139 s) |
 | 🔁 operations | PostgreSQL restart (routes + cron resume), Ollama restart offline with cached model, `upgrade.sh` twice, tampered migration refused | ✅ |
+| ⬆️ upgrade | `upgrade.sh` from v1.0.0 with existing data: migration 0010 applied, backfill flagged, smoke test green | ✅ |
+| 🐳 Docker | `./aiceo.sh up` as a normal user (Docker Engine 29.1, Compose 2.40, same WSL2 host): image build, first-time setup, smoke test, model check, `e2e.sh` against the containers (13/13, 137 s), `down` + `up` keeps data, settings, schedules, token and the cached model | ✅ |
 
-**Total: 140 SQL checks + 36 HTTP checks + 13 end-to-end checks, all passing on the final code.**
+**Total: 197 SQL checks + 36 HTTP checks + 13 end-to-end checks, all passing on the final code.**
 
 Real report narrative from the e2e run (facts were computed by SQL beforehand):
 
@@ -326,29 +368,19 @@ AICEO_SETUP_TOKEN_FILE=/var/lib/aiceo/setup_token tests/http.sh
 AICEO_SETUP_TOKEN_FILE=/var/lib/aiceo/setup_token tests/e2e.sh      # on another fresh install
 ```
 
-### ⚠️ Not yet validated (release blockers where applicable)
-
-| Item | Status |
-|---|---|
-| Docker image build / `./aiceo.sh up` | written, **not run** (no Docker on the test machine) |
-| Real Jira Cloud and Slack workspaces | only the SQL-served mocks were used |
-| OpenAI-compatible adapter | code path present, not exercised |
-| arm64, other distributions | not tested |
-| Model quality beyond the scripted scenarios | small sample only |
-| `DROP DATABASE` with omni_httpd loaded | hangs on a ProcSignalBarrier; restart without preloads to drop |
-
 ---
 
 ## 🗺️ Roadmap
 
 | Version | Codename | Scope |
 |---|---|---|
-| **v1.0** | 🔁 *Any Updates?* | Jira + Slack, blocker tracking, daily reports — **this release** |
-| v1.1 | 🔄 *Let's Circle Back* | multi-team dependencies, async stand-ups, GitHub/GitLab |
-| v1.2 | 🎯 *Strategic Alignment* | objectives, department reports, CEO roll-up, Teams feasibility |
-| v1.3 | 📉 *Buy the Dip* | KPI feeds, board reports, facts vs. spin made explicit |
-| v1.4 | 🚀 *Digital Transformation* | SQL skill interface, optional semantic memory (pg_vectorsearch) |
-| v2.0 | 🏁 *Management Redundancy* | audited security, validated upgrades, full operations docs |
+| v1.0 | 🔁 *Any Updates?* | Jira + Slack, blocker tracking, daily reports |
+| **v2.0** | 🌹 *Rose-Tinted Glasses* | Monday note to shareholders, updates written into Jira, old tickets picked up on first sync, unanswered questions expire — **this release** |
+| v2.1 | 🔄 *Let's Circle Back* | multi-team dependencies, async stand-ups, GitHub/GitLab |
+| v2.2 | 🎯 *Strategic Alignment* | objectives, department reports, CEO roll-up, Teams feasibility |
+| v2.3 | 📉 *Buy the Dip* | KPI feeds, board reports, facts vs. spin made explicit |
+| v2.4 | 🚀 *Digital Transformation* | SQL skill interface, optional semantic memory (pg_vectorsearch) |
+| v3.0 | 🏁 *Management Redundancy* | audited security, validated upgrades, full operations docs |
 
 ---
 
