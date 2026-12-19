@@ -85,3 +85,33 @@ footer {
     text-align: center;
     font-size: 14px;
 }
+
+#in-action h2 {
+    margin: 0;
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.12;
+    letter-spacing: -.04em;
+}
+
+#in-action figure { margin: 32px 0 0; }
+#in-action h3 {
+    margin: 6px 0;
+    font-size: clamp(21px, 3vw, 28px);
+    line-height: 1.25;
+    letter-spacing: -.025em;
+}
+
+#in-action p { margin: 0 0 18px; color: #c0cfc4; }
+#in-action a { display: block; font-size: 14px; text-align: right; }
+#in-action img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 8px;
+    outline: 1px solid #34463a;
+    cursor: zoom-in;
+}
+
+#in-action a:hover img, #in-action a:focus-visible img {
+    outline-color: #a6e3a1;
+}
