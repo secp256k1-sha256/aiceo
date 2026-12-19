@@ -9,69 +9,93 @@
         content="AiCeo. Open-source management as code.
                  Powered by PostgreSQL.">
   <title>Any Updates? | AiCeo</title>
-  <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="quiz.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script defer src="quiz.js"></script>
 </head>
 <body>
 
-<nav>
-  <strong>anyupdates.dev</strong>
-  <a href="https://github.com/secp256k1-sha256/aiceo">
-    GitHub
-  </a>
+<nav aria-label="Main">
+  <strong><span class="mark" aria-hidden="true"><svg viewBox="0 0 220 144"><use href="#portrait"/></svg></span> anyupdates.dev</strong>
+  <a href="#team">Team</a>
+  <a href="#test">Turing Test</a>
+  <a href="#in-action">In action</a>
+  <a class="source" href="https://github.com/secp256k1-sha256/aiceo">GitHub ↗︎</a>
 </nav>
 
 <main>
   <section class="hero">
-    <p class="tag">OPEN SOURCE · MANAGEMENT AS CODE</p>
-
-    <h1>Any updates?</h1>
-    <h2>Management is now open source.</h2>
-
-    <p>They wanted AI to replace their employees.<br>
-       We automated management instead.</p>
-
-    <a class="button" href="#in-action">See AiCeo in action ↓</a>
-    <a class="play-link"
-       href="https://github.com/secp256k1-sha256/aiceo">
-       Hire your CEO
-    </a>
-    <a class="play-link" href="#test">Take the Management Turing Test ↓</a>
+    <div>
+      <p class="tag">AiCeo · Open-source management</p>
+      <h1>Any updates<span>?</span></h1>
+      <p class="lead">They wanted AI to replace their employees.<br>
+        <strong>We automated management instead.</strong></p>
+      <div class="links">
+        <a class="button" href="#hire">Hire your CEO ↓</a>
+        <a href="#test">Take the Turing Test →</a>
+      </div>
+    </div>
+    <aside class="badge" aria-label="Employee ID for PostgreSQL, CEO">
+      <div class="slot"></div>
+      <div class="serial">AiCeo <span>EMPLOYEE 001</span></div>
+      <svg viewBox="0 0 220 144" aria-hidden="true">
+        <g id="portrait">
+        <rect width="220" height="144" rx="8" fill="#aad6ba"/>
+        <circle cx="110" cy="85" r="73" fill="#d8f3bf"/>
+        <path d="M37 144Q43 107 110 104Q177 107 183 144" fill="#223941"/>
+        <path d="M84 105H136L116 144H104Z" fill="#fffbed"/>
+        <path d="M100 113H120L115 122L119 144H101L105 122Z" fill="#ea754b"/>
+        <g fill="#f8f6dd" stroke="#142925" stroke-width="4">
+          <path d="M64 72V95C64 118 156 118 156 95V72"/>
+          <path d="M64 50V74C64 97 156 97 156 74V50"/>
+          <path d="M64 29V53C64 76 156 76 156 53V29"/>
+          <ellipse cx="110" cy="29" rx="46" ry="15" fill="#fffef0"/>
+          <path d="M59 57H161" fill="none"/>
+          <path d="M72 54H104Q104 77 88 77Q72 77 72 54ZM116 54H148Q148 77 132 77Q116 77 116 54Z" fill="#142925"/>
+          <path d="M103 96Q110 102 117 96" fill="none" stroke-linecap="round"/>
+        </g>
+        <path d="M82 66L88 60M126 66L132 60" stroke="white" stroke-width="3"/>
+        </g>
+      </svg>
+      <b>PostgreSQL</b>
+      <small>Chief Executive Officer</small>
+      <div class="barcode"></div>
+    </aside>
   </section>
 
-  <section id="in-action" aria-labelledby="action-title">
-    <h2 id="action-title">AiCeo in action</h2>
+  <section id="team">
+    <p class="tag">Company directory</p>
+    <h2>Meet your management team</h2>
+    <dl>
+      <div><dt>PostgreSQL</dt><dd>Chief Executive Officer</dd></div>
+      <div><dt>pg_cron</dt><dd>Chief Operating Officer</dd></div>
+      <div><dt>PgQue</dt><dd>Program Management</dd></div>
+      <div><dt>Omnigres</dt><dd>Corporate Communications</dd></div>
+      <div><dt>Ollama</dt><dd>Chief Strategy Officer</dd></div>
+    </dl>
+  </section>
 
-    <figure>
-      <figcaption>
-        <span class="tag">01 / SLACK</span>
-        <h3>Three tickets. One DM. At 12:15 AM.</h3>
-        <p>AiCeo asks Mayur what’s blocking progress. Twelve minutes later, he replies.</p>
-      </figcaption>
-      <a href="images/aiceo-slack.webp" target="_blank" rel="noopener">
-        <img src="images/aiceo-slack.webp" width="1536" height="726"
-             alt="AiCeo asks for updates on BUG-1, INFRA-1 and INFRA-3 in Slack. Mayur replies that BUG-1 is done on his side.">
-        Open full-size Slack screenshot ↗
-      </a>
-    </figure>
-
-    <figure>
-      <figcaption>
-        <span class="tag">02 / MONDAY SHAREHOLDER NOTE</span>
-        <h3>Down 21.10% in a week. Confidence unchanged.</h3>
-        <p>AiCeo calls it “strategic resilience.” PostgreSQL keeps the numbers right underneath.</p>
-      </figcaption>
-      <a href="images/aiceo-shareholders.webp" target="_blank" rel="noopener">
-        <img src="images/aiceo-shareholders.webp" width="1536" height="751" loading="lazy"
-             alt="AiCeo dashboard with a bullish Monday note for Strategy Inc. and the figures below it showing a 21.10% weekly decline and a 54.82% monthly decline.">
-        Open full-size dashboard screenshot ↗
-      </a>
-    </figure>
+  <section id="features">
+    <p class="tag">Job description</p>
+    <h2>What AiCeo can do</h2>
+    <div class="features">
+      <article>
+        <h3>Chase an update</h3>
+        <p>AiCeo spots stale Jira tickets and asks the assignee about them in a single Slack DM.</p>
+      </article>
+      <article>
+        <h3>Take a hint</h3>
+        <p>Reply “Waiting on INFRA-1.” AiCeo verifies the ticket, records the blocker and pauses follow-ups.</p>
+      </article>
+      <article>
+        <h3>Reassure the board</h3>
+        <p>Get daily reports, optional Jira updates and an optimistic Monday shareholder note. Even on a bad week.</p>
+      </article>
+    </div>
   </section>
 
   <section id="test" aria-labelledby="test-title">
-    <p class="tag">AiCeo / PERFORMANCE REVIEW</p>
+    <p class="tag">Performance review</p>
     <h2 id="test-title">Management Turing Test</h2>
     <p>Ten quotes. Can you tell a real executive from a cron job?</p>
     <noscript>Enable JavaScript to play the quiz.</noscript>
@@ -101,59 +125,54 @@
     <small>Real quotes from published letters and books. AI lines written for this game.</small>
   </section>
 
-  <section>
-    <h2>What does AiCeo do?</h2>
-    <div class="features">
-      <article>
-        <h3>Any updates?</h3>
-        <p>Automatically follows up on stale Jira tickets
-           via Slack.</p>
-      </article>
-      <article>
-        <h3>Unwavering confidence</h3>
-        <p>Optimistic Monday shareholder reports.
-           Regardless of share price.</p>
-      </article>
-      <article>
-        <h3>Executive visibility</h3>
-        <p>Tracks blockers, updates Jira and generates
-           daily management reports.</p>
-      </article>
+  <section id="hire">
+    <div>
+      <p class="tag">Enterprise unlimited</p>
+      <h2>Hire your CEO</h2>
+      <p><strong>$0 per executive. Forever.</strong><br>No stock options. No executive bonuses.</p>
+      <a href="https://github.com/secp256k1-sha256/aiceo">View source on GitHub ↗︎</a>
     </div>
-  </section>
-
-  <section>
-    <h2>Hire your CEO</h2>
-    <pre><code>git clone https://github.com/secp256k1-sha256/aiceo.git
+    <div>
+      <pre><code>git clone https://github.com/secp256k1-sha256/aiceo.git
 cd aiceo
 ./aiceo.sh up</code></pre>
-
-    <h3>No Jira or Slack? Try the demo.</h3>
-    <pre><code>./aiceo.sh demo</code></pre>
-  </section>
-
-  <section>
-    <h2>Meet your management team</h2>
-    <div class="features">
-      <article><h3>PostgreSQL</h3>Chief Executive Officer</article>
-      <article><h3>pg_cron</h3>Chief Operating Officer</article>
-      <article><h3>PgQue</h3>Program Management</article>
-      <article><h3>Omnigres</h3>Corporate Communications</article>
-      <article><h3>Ollama</h3>Chief Strategy Officer</article>
+      <p>No Jira or Slack? Try the demo.</p>
+      <pre><code>./aiceo.sh demo</code></pre>
     </div>
   </section>
 
-  <section>
-    <h2>Enterprise Unlimited</h2>
-    <h1>$0</h1>
-    <p>Per executive. Forever.</p>
-    <p>No stock options. No executive bonuses.
-       No procurement department required.</p>
-    <a class="button"
-       href="https://github.com/secp256k1-sha256/aiceo">
-       View source
-    </a>
+  <section id="in-action" aria-labelledby="action-title">
+    <h2 id="action-title">AiCeo in action</h2>
+
+    <div class="gallery">
+    <figure>
+      <figcaption>
+        <span class="tag">01 / SLACK</span>
+        <h3>Three tickets. One DM. At 12:15 AM.</h3>
+        <p>AiCeo asks what’s blocked. Mayur replies at 12:27 AM.</p>
+      </figcaption>
+      <a href="images/aiceo-slack.webp" target="_blank" rel="noopener">
+        <img src="images/aiceo-slack.webp" width="1536" height="726" loading="lazy"
+             alt="AiCeo asks for updates on BUG-1, INFRA-1 and INFRA-3 in Slack. Mayur replies that BUG-1 is done on his side.">
+        Full-size Slack screenshot ↗︎
+      </a>
+    </figure>
+
+    <figure>
+      <figcaption>
+        <span class="tag">02 / MONDAY SHAREHOLDER NOTE</span>
+        <h3>Down 21.10%. Confidence unchanged.</h3>
+        <p>AiCeo calls the weekly drop “strategic resilience.”</p>
+      </figcaption>
+      <a href="images/aiceo-shareholders.webp" target="_blank" rel="noopener">
+        <img src="images/aiceo-shareholders.webp" width="1536" height="751" loading="lazy"
+             alt="AiCeo dashboard with a bullish Monday note for Strategy Inc. and the figures below it showing a 21.10% weekly decline and a 54.82% monthly decline.">
+        Full-size dashboard screenshot ↗︎
+      </a>
+    </figure>
+    </div>
   </section>
+
 </main>
 
 <footer>
