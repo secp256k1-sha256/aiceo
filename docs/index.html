@@ -10,6 +10,8 @@
                  Powered by PostgreSQL.">
   <title>Any Updates? | AiCeo</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="quiz.css">
+  <script defer src="quiz.js"></script>
 </head>
 <body>
 
@@ -34,16 +36,38 @@
        href="https://github.com/secp256k1-sha256/aiceo">
        Hire your CEO
     </a>
+    <a class="play-link" href="#test">Take the Management Turing Test ↓</a>
   </section>
 
-  <section>
-    <h2>Management in action</h2>
-    <div class="panel">
-      <p class="tag">MANAGEMENT ONLINE</p>
-      <h3>Any updates on BUG-123?</h3>
-      <p>Your middle manager is a cron job.</p>
-      <p>Product demonstration coming soon.</p>
+  <section id="test" aria-labelledby="test-title">
+    <p class="tag">AiCeo / PERFORMANCE REVIEW</p>
+    <h2 id="test-title">Management Turing Test</h2>
+    <p>Ten quotes. Can you tell a real executive from a cron job?</p>
+    <noscript>Enable JavaScript to play the quiz.</noscript>
+    <div class="panel" id="quiz" hidden>
+      <div class="status"><span id="round"></span><span id="points"></span></div>
+      <div id="track" aria-hidden="true"></div>
+      <div id="question">
+        <blockquote id="quote"></blockquote>
+        <div class="choices">
+          <button type="button" id="human">Human manager</button>
+          <button type="button" id="ai">AiCeo</button>
+        </div>
+        <div id="feedback" aria-live="polite"></div>
+        <button type="button" id="next" hidden>Next quote →</button>
+      </div>
+      <div id="result" hidden>
+        <h3 id="verdict" tabindex="-1"></h3>
+        <p id="review"></p>
+        <div class="choices">
+          <button type="button" id="copy">Copy challenge</button>
+          <button type="button" id="save">Save scorecard ↓</button>
+          <button type="button" id="again">Play again</button>
+        </div>
+        <p id="notice" role="status"></p>
+      </div>
     </div>
+    <small>Real quotes from published letters and books. AI lines written for this game.</small>
   </section>
 
   <section>
